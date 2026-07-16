@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TruthLens AI - Content Authenticity Detection</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <h1 class="nav-title">TruthLens AI</h1>
+            <div class="nav-links">
+                <a href="{{ url_for('home') }}" class="nav-link active">Home</a>
+                <a href="{{ url_for('upload') }}" class="nav-link">Analyze Content</a>
+                {% if session.get('user_id') %}
+                    <a href="{{ url_for('dashboard') }}" class="nav-link">Dashboard</a>
+                    <a href="{{ url_for('logout') }}" class="nav-link">Logout</a>
+                {% else %}
+                    <a href="{{ url_for('login') }}" class="nav-link">Login</a>
+                    <a href="{{ url_for('signup') }}" class="nav-link">Sign Up</a>
+                {% endif %}
+            </div>
+        </div>
+    </nav>
+
+    <section class="hero">
+        <div class="hero-container">
+            <h1 class="hero-title">TruthLens AI</h1>
+            <p class="hero-subtitle">AI System to Detect Whether Digital Content Is Real or AI-Generated</p>
+            <p class="hero-description">
+                In an era of deepfakes and AI-generated misinformation, TruthLens AI provides cutting-edge analysis
+                to verify the authenticity of digital content. Our advanced algorithms detect visual artifacts,
+                analyze audio patterns, and provide explainable results to combat digital deception.
+            </p>
+            <div class="hero-buttons">
+                <a href="{{ url_for('upload') }}" class="btn btn-primary">Analyze Content</a>
+                <a href="{{ url_for('live_camera') }}" class="btn btn-secondary">Live Camera</a>
+                <button class="btn btn-outline" onclick="scrollToFeatures()">Learn More</button>
+            </div>
+        </div>
+    </section>
+
+    <section class="features" id="features">
+        <div class="container">
+            <h2 class="section-title">Advanced Detection Capabilities</h2>
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">🎵</div>
+                    <h3>Audio Authenticity Analysis</h3>
+                    <p>Spectral analysis and pattern recognition to detect synthetic audio and manipulated voice recordings.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🧠</div>
+                    <h3>Deep Learning Classification</h3>
+                    <p>Machine learning models trained on vast datasets to classify content with high accuracy.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">📊</div>
+                    <h3>Explainable AI Transparency</h3>
+                    <p>Clear explanations of detection results with confidence scores and specific indicators.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">📊</div>
+                    <h3>Explainable AI Transparency</h3>
+                    <p>Clear explanations of detection results with confidence scores and specific indicators.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2024 TruthLens AI. Advanced content authenticity detection powered by AI.</p>
+        </div>
+    </footer>
+
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>

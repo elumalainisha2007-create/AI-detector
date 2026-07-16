@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analysis Results - TruthLens AI</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+        .metadata-section {
+            margin-top: 30px;
+            padding: 20px;
+            background: rgba(124, 58, 237, 0.1);
+            border: 2px solid #7C3AED;
+            border-radius: 15px;
+        }
+
+        .metadata-section h4 {
+            margin-bottom: 15px;
+            color: #E2FF2E;
+        }
+
+        .metadata-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+
+        .metadata-item {
+            padding: 12px;
+            background: rgba(124, 58, 237, 0.05);
+            border-left: 3px solid #06B6D4;
+            border-radius: 8px;
+        }
+
+        .metadata-label {
+            font-size: 12px;
+            text-transform: uppercase;
+            color: #9CA3AF;
+            margin-bottom: 5px;
+        }
+
+        .metadata-value {
+            color: #E2FF2E;
+            font-weight: 600;
+            word-break: break-all;
+        }
+
+        .spectrogram-section {
+            margin-top: 30px;
+            padding: 20px;
+            background: rgba(34, 197, 94, 0.1);
+            border: 2px solid #22C55E;
+            border-radius: 15px;
+        }
+
+        .spectrogram-section h4 {
+            margin-bottom: 15px;
+            color: #22C55E;
+        }
+
+        .spectrogram-image {
+            max-width: 100%;
+            height: auto;
+            border-radius: 10px;
+            margin-top: 15px;
+        }
+
+        .file-type-badge {
+            display: inline-block;
+            padding: 8px 16px;
+            background: linear-gradient(135deg, #7C3AED, #06B6D4);
+            border-radius: 25px;
+            color: white;
+            font-weight: 600;
+            margin-bottom: 20px;
+        }
+
+        .details-card {
+            padding: 15px;
+            background: rgba(168, 85, 247, 0.1);
+            border-left: 3px solid #A855F7;
+            border-radius: 8px;
+            margin: 10px 0;
+        }
+
+        .details-card strong {
+            color: #A855F7;
+        }
+
+        .audio-analysis-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 12px;
+            margin-top: 15px;
+        }
+
+        .audio-stat {
+            padding: 12px;
+            background: rgba(34, 197, 94, 0.05);
+            border: 1px solid #22C55E;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .audio-stat-value {
+            font-size: 1.2em;
+            font-weight: 700;
+            color: #22C55E;
+        }
+
+        .audio-stat-label {
+            font-size: 12px;
+            color: #9CA3AF;
+            margin-top: 5px;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <h1 class="nav-title">TruthLens AI</h1>
+            <div class="nav-links">
+                <a href="{{ url_for('home') }}" class="nav-link">Home</a>
+                <a href="{{ url_for('upload') }}" class="nav-link">Analyze Content</a>
+                <a href="{{ url_for('database') }}" class="nav-link">📊 History</a>
+                {% if session.get('user_id') %}
+                    <a href="{{ url_for('dashboard') }}" class="nav-link">Dashboard</a>
+                    <a href="{{ url_for('logout') }}" class="nav-link">Logout</a>
+                {% else %}
+                    <a href="{{ url_for('login') }}" class="nav-link">Login</a>
+                    <a href="{{ url_for('signup') }}" class="nav-link">Sign Up</a>
+                {% endif %}
+            </div>
+        </div>
+    </nav>
+
+    <section class="result-section">
+        <div class="container">
+            <div class="result-header">
+                <h2 class="section-title">Analysis Results</h2>
+                <div class="file-type-badge">
+                    {% if analysis.get('file_type') == 'image' %}
+                    🖼️ IMAGE
+                    {% elif analysis.get('file_type') == 'video' %}
+                    🎬 VIDEO
+                    {% elif analysis.get('file_type') == 'audio' %}
+                    🎵 AUDIO
+                    {% else %}
+                    📄 {{ analysis.get('file_type', 'FILE')|upper }}
+                    {% endif %}
+                </div>
+                <div class="result-actions">
+                    <a href="{{ url_for('upload') }}" class="btn btn-secondary">Upload Another File</a>
+                </div>
+            </div>
+
+            <div class="result-card">
+                <div class="result-main">
+                    <div class="result-status" id="resultStatus">
+                        <div class="status-icon" id="statusIcon">
+                            {% if analysis.get('result') == 'REAL' %}
+                            ✅
+                            {% elif analysis.get('result') == 'AI GENERATED' %}
+                            ⚠️
+                            {% else %}
+                            ❓
+                            {% endif %}
+                        </div>
+                        <div class="status-text">
+                            <h3 id="resultText">{{ analysis.get('result', 'UNKNOWN') }}</h3>
+                            <p id="resultDescription">
+                                {% if analysis.get('result') == 'REAL' %}
+                                This content appears to be authentic and not AI-generated.
+                                {% elif analysis.get('result') == 'AI GENERATED' %}
+                                This content shows signs of AI generation or manipulation.
+                                {% else %}
+                                Analysis could not determine authenticity. Please review indicators below.
+                                {% endif %}
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="confidence-meter">
+                        <div class="meter-label">
+                            <span>Confidence Score</span>
+                            <span class="confidence-value" id="confidenceValue">{{ analysis.get('confidence', 0) }}%</span>
+                        </div>
+                        <div class="meter-bar">
+                            <div class="meter-fill" id="meterFill" style="width: {{ analysis.get('confidence', 0) }}%"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="result-details">
+                    <h4>Detection Indicators</h4>
+                    <ul class="reasons-list" id="reasonsList">
+                        {% for reason in analysis.get('reasons', []) %}
+                        <li class="reason-item">{{ reason }}</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+
+                {% if analysis.get('spectrograms') and analysis.get('spectrograms')|length > 0 %}
+                <div class="spectrogram-section">
+                    <h4>🎵 Advanced Audio Analysis with Multiple Spectrograms</h4>
+                    {% if analysis.get('audio_extracted_from_video') %}
+                    <p style="color: #22C55E; font-size: 13px; margin-bottom: 15px;">✓ Audio extracted from video for voice separation analysis</p>
+                    {% endif %}
+                    
+                    {% for spec in analysis.get('spectrograms', []) %}
+                    <div style="margin-bottom: 30px; padding: 15px; background: rgba(34, 197, 94, 0.05); border-radius: 10px; border-left: 4px solid #22C55E;">
+                        <h5 style="color: #22C55E; margin-bottom: 10px;">{{ spec.label }}</h5>
+                        <p style="color: #9CA3AF; font-size: 12px; margin-bottom: 12px;">Multi-view frequency and acoustic feature analysis</p>
+                        <img src="data:image/png;base64,{{ spec.data }}" alt="{{ spec.label }}" class="spectrogram-image" />
+                    </div>
+                    {% endfor %}
+                </div>
+                {% elif analysis.get('spectrogram') and analysis.get('file_type') == 'audio' %}
+                <div class="spectrogram-section">
+                    <h4>🎵 Audio Mel Spectrogram</h4>
+                    <p style="color: #9CA3AF; font-size: 14px;">Frequency distribution analysis of audio content</p>
+                    <img src="data:image/png;base64,{{ analysis.get('spectrogram') }}" alt="Mel Spectrogram" class="spectrogram-image" />
+                </div>
+                {% endif %}
+
+                {% if analysis.get('details') %}
+                <div class="metadata-section">
+                    <h4>📊 Advanced Analysis Details</h4>
+                    {% if analysis.get('file_type') == 'image' %}
+                        <div class="metadata-grid">
+                            {% if analysis.get('details').get('noise_variance') %}
+                            <div class="metadata-item">
+                                <div class="metadata-label">Noise Variance</div>
+                                <div class="metadata-value">{{ "%.2f"|format(analysis.get('details').get('noise_variance')) }}</div>
+                            </div>
+                            {% endif %}
+                            {% if analysis.get('details').get('color_std') %}
+                            <div class="metadata-item">
+                                <div class="metadata-label">Color Std Dev</div>
+                                <div class="metadata-value">{{ "%.2f"|format(analysis.get('details').get('color_std')) }}</div>
+                            </div>
+                            {% endif %}
+                            {% if analysis.get('details').get('edge_density') %}
+                            <div class="metadata-item">
+                                <div class="metadata-label">Edge Density</div>
+                                <div class="metadata-value">{{ "%.4f"|format(analysis.get('details').get('edge_density')) }}</div>
+                            </div>
+                            {% endif %}
+                            {% if analysis.get('details').get('brightness_variance') %}
+                            <div class="metadata-item">
+                                <div class="metadata-label">Brightness Variance</div>
+                                <div class="metadata-value">{{ "%.2f"|format(analysis.get('details').get('brightness_variance')) }}</div>
+                            </div>
+                            {% endif %}
+                        </div>
+                    {% elif analysis.get('file_type') == 'audio' %}
+                        <div class="audio-analysis-stats">
+                            {% if analysis.get('details').get('total_speakers') %}
+                            <div class="audio-stat">
+                                <div class="audio-stat-value">{{ analysis.get('details').get('total_speakers') }}</div>
+                                <div class="audio-stat-label">Speakers Detected</div>
+                            </div>
+                            {% endif %}
+                            {% if analysis.get('details').get('spectral_centroid_mean') %}
+                            <div class="audio-stat">
+                                <div class="audio-stat-value">{{ "%.0f"|format(analysis.get('details').get('spectral_centroid_mean')) }}</div>
+                                <div class="audio-stat-label">Spectral Centroid (Hz)</div>
+                            </div>
+                            {% endif %}
+                            {% if analysis.get('details').get('zero_crossing_rate') %}
+                            <div class="audio-stat">
+                                <div class="audio-stat-value">{{ "%.3f"|format(analysis.get('details').get('zero_crossing_rate')) }}</div>
+                                <div class="audio-stat-label">Zero Crossing Rate</div>
+                            </div>
+                            {% endif %}
+                            {% if analysis.get('details').get('duration') %}
+                            <div class="audio-stat">
+                                <div class="audio-stat-value">{{ "%.1f"|format(analysis.get('details').get('duration')) }}s</div>
+                                <div class="audio-stat-label">Duration</div>
+                            </div>
+                            {% endif %}
+                            {% if analysis.get('details').get('rms_energy_mean') %}
+                            <div class="audio-stat">
+                                <div class="audio-stat-value">{{ "%.3f"|format(analysis.get('details').get('rms_energy_mean')) }}</div>
+                                <div class="audio-stat-label">RMS Energy</div>
+                            </div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Speaker Diarization Details -->
+                        {% if analysis.get('details').get('speaker_diarization') %}
+                        <div style="margin-top: 20px; padding: 15px; background: rgba(168, 85, 247, 0.1); border-left: 3px solid #A855F7; border-radius: 8px;">
+                            <h5 style="color: #A855F7; margin-bottom: 12px;">🎙️ Speaker Diarization Analysis</h5>
+                            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px;">
+                                {% set diar = analysis.get('details').get('speaker_diarization') %}
+                                {% if diar.get('num_speakers') %}
+                                <div class="metadata-item">
+                                    <div class="metadata-label">Number of Speakers</div>
+                                    <div class="metadata-value" style="color: #A855F7;">{{ diar.get('num_speakers') }}</div>
+                                </div>
+                                {% endif %}
+                                {% if diar.get('speech_percentage') %}
+                                <div class="metadata-item">
+                                    <div class="metadata-label">Speech Percentage</div>
+                                    <div class="metadata-value" style="color: #A855F7;">{{ "%.1f"|format(diar.get('speech_percentage')) }}%</div>
+                                </div>
+                                {% endif %}
+                                {% if diar.get('voiced_frames') %}
+                                <div class="metadata-item">
+                                    <div class="metadata-label">Voiced Frames</div>
+                                    <div class="metadata-value" style="color: #A855F7;">{{ diar.get('voiced_frames') }}</div>
+                                </div>
+                                {% endif %}
+                                {% if diar.get('energy_variance') %}
+                                <div class="metadata-item">
+                                    <div class="metadata-label">Energy Variance</div>
+                                    <div class="metadata-value" style="color: #A855F7;">{{ "%.4f"|format(diar.get('energy_variance')) }}</div>
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        {% endif %}
+
+                        <!-- Per-Speaker Analysis -->
+                        {% for key, value in analysis.get('details', {}).items() %}
+                            {% if key.startswith('speaker_') and key.endswith('_features') %}
+                            <div style="margin-top: 15px; padding: 12px; background: rgba(6, 182, 212, 0.1); border-left: 3px solid #06B6D4; border-radius: 8px;">
+                                <h5 style="color: #06B6D4; margin-bottom: 10px;">{{ key.replace('_', ' ')|title }}</h5>
+                                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; font-size: 12px;">
+                                    {% for feat_key, feat_val in value.items() %}
+                                    <div style="padding: 8px; background: rgba(124, 58, 237, 0.1); border-radius: 5px;">
+                                        <div style="color: #9CA3AF; font-size: 11px; text-transform: uppercase;">{{ feat_key.replace('_', ' ') }}</div>
+                                        <div style="color: #06B6D4; font-weight: 600; margin-top: 3px;">
+                                            {% if feat_val is number %}
+                                                {{ "%.2f"|format(feat_val) if feat_val is not integer else feat_val }}
+                                            {% else %}
+                                                {{ feat_val }}
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                            {% endif %}
+                        {% endfor %}
+                    
+                    {% elif analysis.get('file_type') == 'video' %}
+                        <div class="metadata-grid">
+                            {% if analysis.get('details').get('real_frames') %}
+                            <div class="metadata-item">
+                                <div class="metadata-label">Real Frames</div>
+                                <div class="metadata-value">{{ analysis.get('details').get('real_frames') }}</div>
+                            </div>
+                            {% endif %}
+                            {% if analysis.get('details').get('ai_frames') %}
+                            <div class="metadata-item">
+                                <div class="metadata-label">AI Frames</div>
+                                <div class="metadata-value">{{ analysis.get('details').get('ai_frames') }}</div>
+                            </div>
+                            {% endif %}
+                            {% if analysis.get('details').get('video_fps') %}
+                            <div class="metadata-item">
+                                <div class="metadata-label">FPS</div>
+                                <div class="metadata-value">{{ analysis.get('details').get('video_fps') }}</div>
+                            </div>
+                            {% endif %}
+                            {% if analysis.get('details').get('real_percentage') %}
+                            <div class="metadata-item">
+                                <div class="metadata-label">Real (%)</div>
+                                <div class="metadata-value">{{ "%.1f"|format(analysis.get('details').get('real_percentage')) }}%</div>
+                            </div>
+                            {% endif %}
+                        </div>
+                    {% endif %}
+                </div>
+                {% endif %}
+
+                {% if analysis.get('metadata') %}
+                <div class="metadata-section">
+                    <h4>📋 File Metadata</h4>
+                    <div class="details-card">
+                        <strong>Filename:</strong> {{ analysis.get('filename', 'Unknown') }}
+                    </div>
+                    <div class="details-card" style="white-space: pre-wrap; word-break: break-word;">
+                        <strong>File Info:</strong><br/>{{ analysis.get('metadata', 'No metadata available') }}
+                    </div>
+                </div>
+                {% endif %}
+
+                {% if analysis.get('frame_results') and analysis.get('frame_results')|length > 0 %}
+                <div class="frame-analysis-section">
+                    <h4>🎬 Frame-by-Frame Analysis</h4>
+                    <p class="frame-count">Total Frames Analyzed: {{ analysis.get('frame_results')|length }}</p>
+                    
+                    <div class="frame-statistics">
+                        {% set real_count = analysis.get('frame_results') | selectattr('result', 'equalto', 'REAL') | list | length %}
+                        {% set ai_count = analysis.get('frame_results') | selectattr('result', 'equalto', 'AI GENERATED') | list | length %}
+                        {% set total = analysis.get('frame_results')|length %}
+                        
+                        <div class="stat-card">
+                            <div class="stat-icon">✓</div>
+                            <div class="stat-content">
+                                <div class="stat-label">Real Frames</div>
+                                <div class="stat-value">{{ real_count }} ({{ ((real_count / total * 100)|int) }}%)</div>
+                            </div>
+                        </div>
+                        
+                        <div class="stat-card">
+                            <div class="stat-icon">⚠</div>
+                            <div class="stat-content">
+                                <div class="stat-label">AI Frames</div>
+                                <div class="stat-value">{{ ai_count }} ({{ ((ai_count / total * 100)|int) }}%)</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="frames-grid">
+                        {% for frame in analysis.get('frame_results', []) %}
+                        <div class="frame-card">
+                            <div class="frame-header">
+                                <span class="frame-number">Frame {{ frame.frame_number }}</span>
+                                <span class="frame-time">{{ frame.timestamp }}</span>
+                            </div>
+                            
+                            <div class="frame-result {% if frame.result == 'REAL' %}result-real{% elif frame.result == 'AI GENERATED' %}result-ai{% else %}result-unknown{% endif %}">
+                                <span class="result-badge">{{ frame.result }}</span>
+                            </div>
+                            
+                            <div class="frame-confidence">
+                                <div class="mini-meter">
+                                    <div class="mini-fill" style="width: {{ frame.confidence }}%"></div>
+                                </div>
+                                <span class="confidence-percent">{{ frame.confidence }}%</span>
+                            </div>
+                            
+                            <div class="frame-reasons">
+                                <ul class="mini-reasons">
+                                    {% for reason in frame.reasons[:2] %}
+                                    <li>{{ reason }}</li>
+                                    {% endfor %}
+                                </ul>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+
+                {% if analysis.get('result') == 'AI GENERATED' %}
+                <div class="warning-banner">
+                    <div class="warning-icon">🚨</div>
+                    <div class="warning-content">
+                        <h4>Deepfake Warning</h4>
+                        <p>This content has been flagged as potentially AI-generated or manipulated. Exercise caution when sharing or using this content.</p>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+
+            <div class="result-navigation">
+                <a href="{{ url_for('home') }}" class="btn btn-outline">Home</a>
+                <a href="{{ url_for('upload') }}" class="btn btn-primary">Analyze Another File</a>
+            </div>
+        </div>
+    </section>
+
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>

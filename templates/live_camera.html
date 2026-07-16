@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Live Camera Detection - TruthLens AI</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <h1 class="nav-title">TruthLens AI</h1>
+            <div class="nav-links">
+                <a href="{{ url_for('home') }}" class="nav-link">Home</a>
+                <a href="{{ url_for('upload') }}" class="nav-link">Upload</a>
+                <a href="{{ url_for('live_camera') }}" class="nav-link active">Live Camera</a>
+                {% if session.get('user_id') %}
+                    <a href="{{ url_for('dashboard') }}" class="nav-link">Dashboard</a>
+                    <a href="{{ url_for('logout') }}" class="nav-link">Logout</a>
+                {% else %}
+                    <a href="{{ url_for('login') }}" class="nav-link">Login</a>
+                    <a href="{{ url_for('signup') }}" class="nav-link">Sign Up</a>
+                {% endif %}
+            </div>
+        </div>
+    </nav>
+
+    <section class="live-camera-section">
+        <div class="container">
+            <h2 class="section-title">Live Camera Detection</h2>
+            <p class="camera-description">
+                Use your webcam to analyze live video feed for AI-generated content in real-time.
+                Point your camera at any content to detect authenticity.
+            </p>
+
+            <div class="camera-container">
+                <div class="camera-panel">
+                    <div class="camera-view">
+                        <video id="video" autoplay playsinline></video>
+                        <canvas id="canvas" style="display: none;"></canvas>
+                        <div class="camera-placeholder" id="cameraPlaceholder">
+                            <div class="camera-icon">📹</div>
+                            <p>Click "Start Camera" to begin live detection</p>
+                        </div>
+                    </div>
+
+                    <div class="camera-controls">
+                        <button class="btn btn-primary" id="startBtn">Start Camera</button>
+                        <button class="btn btn-secondary" id="stopBtn" disabled>Stop Camera</button>
+                        <button class="btn btn-outline" id="captureBtn" disabled>Capture Frame</button>
+                    </div>
+                </div>
+
+                <div class="analysis-panel">
+                    <div class="analysis-header">
+                        <h3>Real-time Analysis</h3>
+                        <div class="status-indicator" id="statusIndicator">
+                            <span class="status-dot"></span>
+                            <span class="status-text">Waiting for camera...</span>
+                        </div>
+                    </div>
+
+                    <div class="analysis-result" id="analysisResult" style="display: none;">
+                        <div class="result-display">
+                            <div class="result-badge" id="resultBadge">
+                                <span class="result-icon" id="resultIcon">🔍</span>
+                                <span class="result-text" id="resultText">Analyzing...</span>
+                            </div>
+
+                            <div class="confidence-display">
+                                <div class="confidence-label">
+                                    <span>Confidence</span>
+                                    <span class="confidence-value" id="confidenceValue">--%</span>
+                                </div>
+                                <div class="confidence-bar">
+                                    <div class="confidence-fill" id="confidenceFill"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="analysis-details">
+                            <h4>Detection Indicators</h4>
+                            <ul class="indicators-list" id="indicatorsList">
+                                <li class="indicator-item">Initializing analysis...</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="analysis-placeholder" id="analysisPlaceholder">
+                        <div class="placeholder-icon">📊</div>
+                        <p>Analysis results will appear here</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="camera-info">
+                <div class="info-panel">
+                    <h4>How it works</h4>
+                    <ul>
+                        <li>Click "Start Camera" to access your webcam</li>
+                        <li>Point camera at content you want to analyze</li>
+                        <li>AI analyzes each frame in real-time</li>
+                        <li>Results update automatically as you move the camera</li>
+                    </ul>
+                </div>
+
+                <div class="info-panel">
+                    <h4>Supported Content</h4>
+                    <ul>
+                        <li>Photos and printed images</li>
+                        <li>Digital screens and displays</li>
+                        <li>Documents and certificates</li>
+                        <li>Artwork and paintings</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <script src="{{ url_for('static', filename='js/camera.js') }}"></script>
+</body>
+</html>

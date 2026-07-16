@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Profile - TruthLens AI</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <h1 class="nav-title">TruthLens AI</h1>
+            <div class="nav-links">
+                <a href="{{ url_for('home') }}" class="nav-link">Home</a>
+                <a href="{{ url_for('dashboard') }}" class="nav-link active">Profile</a>
+                <a href="{{ url_for('upload') }}" class="nav-link">Detector</a>
+                <a href="{{ url_for('logout') }}" class="nav-link">Logout</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="profile-container">
+        <div class="profile-card">
+            <img id="profilePicPreview" src="{{ profile_image_url or 'https://via.placeholder.com/120?text=User' }}" alt="Profile Picture">
+            <h3>{{ user_name or 'User Name' }}</h3>
+            <p>{{ user_email or 'user@example.com' }}</p>
+            <p>{{ user_role or 'AI Analyst' }}</p>
+            <div class="profile-actions">
+                <button onclick="location.href='{{ url_for('upload') }}'" class="btn btn-primary">Upload Content</button>
+                <button onclick="location.href='{{ url_for('upload') }}'" class="btn btn-secondary">Analyze URL</button>
+                <button onclick="location.href='{{ url_for('database') }}'" class="btn btn-outline">View History</button>
+                <button onclick="location.href='{{ url_for('logout') }}'" class="btn btn-error">Logout</button>
+            </div>
+            <div style="margin-top:20px;">
+                <input type="file" id="profilePicInput" accept="image/*" style="display:none;"/>
+                <button class="btn btn-secondary" onclick="document.getElementById('profilePicInput').click();">Change Picture</button>
+            </div>
+            <p class="description-section">
+                TruthLens AI helps detect whether media content is AI-generated or real using advanced AI models.
+            </p>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>

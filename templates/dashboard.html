@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - TruthLens AI</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <h1 class="nav-title">TruthLens AI</h1>
+            <div class="nav-links">
+                <a href="{{ url_for('home') }}" class="nav-link">Home</a>
+                <a href="{{ url_for('upload') }}" class="nav-link">Analyze Content</a>
+                <a href="{{ url_for('database') }}" class="nav-link">📊 History</a>
+                <a href="{{ url_for('logout') }}" class="nav-link">Logout</a>
+            </div>
+        </div>
+    </nav>
+    <section class="hero">
+        <div class="hero-container">
+            <h1 class="hero-title">Welcome to TruthLens AI Detector</h1>
+            <p class="hero-subtitle">This is your personal dashboard</p>
+            <a href="{{ url_for('upload') }}" class="btn btn-primary">Upload Content</a>
+        </div>
+    </section>
+</body>
+</html>

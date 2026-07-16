@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analysis History - TruthLens AI</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+        .database-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+
+        .database-header {
+            margin-bottom: 40px;
+        }
+
+        .database-header h1 {
+            font-size: 3em;
+            background: linear-gradient(135deg, #7C3AED, #06B6D4);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 10px;
+        }
+
+        .filter-section {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            padding: 10px 20px;
+            border: 2px solid #7C3AED;
+            background: transparent;
+            color: #E2FF2E;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+        }
+
+        .filter-btn:hover,
+        .filter-btn.active {
+            background: #7C3AED;
+            color: #0B0F2B;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+            border-radius: 15px;
+            border: 2px solid #7C3AED;
+            background: rgba(124, 58, 237, 0.05);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+        }
+
+        th {
+            background: linear-gradient(135deg, #7C3AED, #06B6D4);
+            color: white;
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        td {
+            padding: 15px;
+            border-bottom: 1px solid rgba(124, 58, 237, 0.2);
+            color: #D1D5DB;
+        }
+
+        tr:hover {
+            background: rgba(124, 58, 237, 0.1);
+        }
+
+        .prediction-badge {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 12px;
+            text-transform: uppercase;
+        }
+
+        .prediction-badge.real {
+            background: rgba(34, 197, 94, 0.2);
+            color: #22C55E;
+            border: 1px solid #22C55E;
+        }
+
+        .prediction-badge.ai {
+            background: rgba(239, 68, 68, 0.2);
+            color: #EF4444;
+            border: 1px solid #EF4444;
+        }
+
+        .prediction-badge.mixed {
+            background: rgba(168, 85, 247, 0.2);
+            color: #A855F7;
+            border: 1px solid #A855F7;
+        }
+
+        .confidence-bar {
+            width: 100%;
+            height: 6px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .confidence-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #7C3AED, #06B6D4);
+            border-radius: 3px;
+            transition: width 0.3s ease;
+        }
+
+        .file-type-icon {
+            display: inline-block;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            margin-right: 8px;
+            font-size: 12px;
+        }
+
+        .file-type-icon.image {
+            background: rgba(59, 130, 246, 0.2);
+            color: #3B82F6;
+        }
+
+        .file-type-icon.video {
+            background: rgba(168, 85, 247, 0.2);
+            color: #A855F7;
+        }
+
+        .file-type-icon.audio {
+            background: rgba(34, 197, 94, 0.2);
+            color: #22C55E;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #9CA3AF;
+        }
+
+        .empty-state svg {
+            width: 80px;
+            height: 80px;
+            margin-bottom: 20px;
+            opacity: 0.5;
+        }
+
+        .empty-state h2 {
+            font-size: 1.5em;
+            margin-bottom: 10px;
+        }
+
+        .back-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 24px;
+            background: linear-gradient(135deg, #7C3AED, #06B6D4);
+            color: white;
+            border: none;
+            border-radius: 25px;
+            text-decoration: none;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            margin-bottom: 30px;
+        }
+
+        .back-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(124, 58, 237, 0.3);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+
+        .stat-card {
+            background: rgba(124, 58, 237, 0.1);
+            border: 2px solid #7C3AED;
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .stat-card h3 {
+            color: #9CA3AF;
+            font-size: 12px;
+            text-transform: uppercase;
+            margin-bottom: 10px;
+        }
+
+        .stat-card .stat-value {
+            font-size: 2em;
+            font-weight: 700;
+            background: linear-gradient(135deg, #7C3AED, #06B6D4);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        @media (max-width: 768px) {
+            .database-header h1 {
+                font-size: 2em;
+            }
+
+            table {
+                font-size: 12px;
+            }
+
+            th, td {
+                padding: 10px;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="logo">
+                <span style="background: linear-gradient(135deg, #7C3AED, #06B6D4); -webkit-background-clip: text; -webkit-text-fill-color: transparent; font-size: 1.5em; font-weight: 700;">TruthLens</span>
+            </div>
+            <div class="nav-links">
+                <a href="/" class="nav-link">Home</a>
+                <a href="/upload" class="nav-link" style="color: #7C3AED;">New Upload</a>
+                {% if session.get('user_id') %}
+                    <a href="{{ url_for('dashboard') }}" class="nav-link">Dashboard</a>
+                    <a href="{{ url_for('logout') }}" class="nav-link">Logout</a>
+                {% else %}
+                    <a href="{{ url_for('login') }}" class="nav-link">Login</a>
+                    <a href="{{ url_for('signup') }}" class="nav-link">Sign Up</a>
+                {% endif %}
+            </div>
+        </div>
+    </nav>
+
+    <div class="database-container">
+        <a href="/upload" class="back-btn">← New Analysis</a>
+
+        <div class="database-header">
+            <h1>📊 Analysis History</h1>
+            <p style="color: #9CA3AF;">View all past analysis results from the database</p>
+        </div>
+
+        {% if analyses %}
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <h3>Total Analyses</h3>
+                    <div class="stat-value">{{ analyses|length }}</div>
+                </div>
+                <div class="stat-card">
+                    <h3>Real Content</h3>
+                    <div class="stat-value">
+                        {{ analyses|selectattr('prediction', 'equalto', 'REAL')|list|length }}
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <h3>AI Generated</h3>
+                    <div class="stat-value">
+                        {{ analyses|selectattr('prediction', 'equalto', 'AI GENERATED')|list|length }}
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <h3>Avg Confidence</h3>
+                    <div class="stat-value">
+                        {{ "%.0f"|format(analyses|map(attribute='confidence_score')|sum / (analyses|length) if analyses else 0) }}%
+                    </div>
+                </div>
+            </div>
+
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Filename</th>
+                            <th>Type</th>
+                            <th>Prediction</th>
+                            <th>Confidence</th>
+                            <th>Timestamp</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for analysis in analyses %}
+                        <tr>
+                            <td>#{{ analysis.id }}</td>
+                            <td>{{ analysis.filename }}</td>
+                            <td>
+                                <div style="display: flex; align-items: center;">
+                                    <div class="file-type-icon {% if analysis.file_type == 'image' %}image{% elif analysis.file_type == 'video' %}video{% elif analysis.file_type == 'audio' %}audio{% endif %}">
+                                        {% if analysis.file_type == 'image' %}🖼{% elif analysis.file_type == 'video' %}🎬{% elif analysis.file_type == 'audio' %}🎵{% else %}📄{% endif %}
+                                    </div>
+                                    {{ analysis.file_type|upper }}
+                                </div>
+                            </td>
+                            <td>
+                                <span class="prediction-badge {% if analysis.prediction == 'REAL' %}real{% elif analysis.prediction == 'AI GENERATED' %}ai{% else %}mixed{% endif %}">
+                                    {% if analysis.prediction == 'REAL' %}✓ Real{% elif analysis.prediction == 'AI GENERATED' %}⚠ AI{% else %}? Mixed{% endif %}
+                                </span>
+                            </td>
+                            <td>
+                                <div class="confidence-bar">
+                                    <div class="confidence-fill" style="width: {{ analysis.confidence_score }}%"></div>
+                                </div>
+                                <div style="font-size: 11px; margin-top: 5px; color: #7C3AED;">{{ "%.1f"|format(analysis.confidence_score) }}%</div>
+                            </td>
+                            <td style="font-size: 12px; color: #9CA3AF;">
+                                {{ analysis.timestamp[:10] if analysis.timestamp else 'N/A' }}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="empty-state">
+                <h2>📭 No analyses yet</h2>
+                <p>Start by uploading content to analyze</p>
+                <a href="/upload" class="back-btn" style="margin-top: 20px;">→ Upload Content</a>
+            </div>
+        {% endif %}
+    </div>
+
+    <footer style="text-align: center; padding: 30px; color: #6B7280; border-top: 1px solid rgba(124, 58, 237, 0.2); margin-top: 60px;">
+        <p>TruthLens AI © 2024 | Advanced Content Authentication System</p>
+    </footer>
+</body>
+</html>

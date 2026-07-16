@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Upload Content - TruthLens AI</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+        .upload-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+            border-bottom: 2px solid rgba(124, 58, 237, 0.2);
+        }
+
+        .tab-btn {
+            padding: 12px 24px;
+            background: transparent;
+            border: none;
+            color: #9CA3AF;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s ease;
+            position: relative;
+            bottom: -2px;
+        }
+
+        .tab-btn.active {
+            color: #7C3AED;
+            border-bottom-color: #7C3AED;
+        }
+
+        .tab-btn:hover {
+            color: #06B6D4;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .url-input-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .url-input {
+            flex: 1;
+            padding: 12px 16px;
+            background: rgba(124, 58, 237, 0.1);
+            border: 2px solid #7C3AED;
+            border-radius: 12px;
+            color: white;
+            font-size: 1em;
+        }
+
+        .url-input::placeholder {
+            color: #6B7280;
+        }
+
+        .url-input:focus {
+            outline: none;
+            background: rgba(124, 58, 237, 0.2);
+            border-color: #06B6D4;
+        }
+
+        .url-load-btn {
+            padding: 12px 24px;
+            background: linear-gradient(135deg, #7C3AED, #06B6D4);
+            border: none;
+            border-radius: 12px;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .url-load-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(124, 58, 237, 0.4);
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <h1 class="nav-title">TruthLens AI</h1>
+            <div class="nav-links">
+                <a href="{{ url_for('home') }}" class="nav-link">Home</a>
+                <a href="{{ url_for('upload') }}" class="nav-link active">Analyze Content</a>
+                <a href="{{ url_for('database') }}" class="nav-link">📊 History</a>
+                {% if session.get('user_id') %}
+                    <a href="{{ url_for('dashboard') }}" class="nav-link">Dashboard</a>
+                    <a href="{{ url_for('logout') }}" class="nav-link">Logout</a>
+                {% else %}
+                    <a href="{{ url_for('login') }}" class="nav-link">Login</a>
+                    <a href="{{ url_for('signup') }}" class="nav-link">Sign Up</a>
+                {% endif %}
+            </div>
+        </div>
+    </nav>
+
+    <section class="upload-section">
+        <div class="container">
+            <h2 class="section-title">Upload Content for Analysis</h2>
+            <p class="upload-description">
+                Upload an image, video, or audio file to analyze its authenticity. Our AI will examine the content
+                for signs of AI generation and provide detailed results.
+            </p>
+
+            <div class="upload-container">
+                <div class="upload-tabs">
+                    <button class="tab-btn active" data-tab="file-tab">📁 Upload File</button>
+                    <button class="tab-btn" data-tab="url-tab">🔗 From URL</button>
+                </div>
+
+                <div id="file-tab" class="tab-content active">
+                    <div class="upload-area" id="uploadArea">
+                        <div class="upload-content">
+                            <div class="upload-icon">📁</div>
+                            <p class="upload-text">Drag and drop your file here or click to browse</p>
+                            <p class="upload-subtext">Supported formats: JPG, PNG, MP4, MP3, WAV (max 50MB)</p>
+                            <input type="file" id="fileInput" accept="image/*,video/*,audio/*" style="display: none;">
+                            <button class="btn btn-secondary" id="browseBtn">Browse Files</button>
+                        </div>
+                    </div>
+
+                    <div class="preview-container" id="previewContainer" style="display: none;">
+                        <div class="preview-header">
+                            <h3>Preview</h3>
+                            <button class="remove-btn" id="removeBtn">×</button>
+                        </div>
+                        <div class="preview-content" id="previewContent"></div>
+                        <div class="file-info" id="fileInfo"></div>
+                    </div>
+                </div>
+
+                <div id="url-tab" class="tab-content">
+                    <div class="url-input-group">
+                        <input type="url" id="urlInput" class="url-input" placeholder="Enter image or video URL (https://...)" />
+                        <button class="url-load-btn" id="loadUrlBtn">Load from URL</button>
+                    </div>
+                    <div id="urlMessage" style="display: none; padding: 15px; margin-bottom: 20px; border-radius: 10px;"></div>
+                </div>
+                <div id="hf-tab" class="tab-content">
+                    <div style="margin-bottom: 20px;">
+                        <p>Use Hugging Face model for image classification.</p>
+                        <input type="file" id="hfFileInput" accept="image/*" />
+                    </div>
+                    <button class="btn btn-primary" id="hfClassifyBtn" disabled>Classify with Hugging Face</button>
+                    <div id="hfResult" style="margin-top:20px;"></div>
+                </div>
+
+                <div class="upload-actions">
+                    <button class="btn btn-primary" id="analyzeBtn" disabled>Analyze Content</button>
+                </div>
+            </div>
+
+            <div class="loading-overlay" id="loadingOverlay" style="display: none;">
+                <div class="loading-content">
+                    <div class="loading-spinner"></div>
+                    <h3>AI Analysis in Progress</h3>
+                    <p>Scanning for authenticity indicators...</p>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progressFill"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+    <script>
+        // Tab switching
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+                document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+                
+                e.target.classList.add('active');
+                const tabId = e.target.getAttribute('data-tab');
+                document.getElementById(tabId).classList.add('active');
+            });
+        });
+
+        // URL loading
+        document.getElementById('loadUrlBtn').addEventListener('click', async () => {
+            const url = document.getElementById('urlInput').value.trim();
+            const msgDiv = document.getElementById('urlMessage');
+            
+            if (!url) {
+                msgDiv.textContent = '⚠ Please enter a URL';
+                msgDiv.style.background = 'rgba(239, 68, 68, 0.2)';
+                msgDiv.style.color = '#EF4444';
+                msgDiv.style.display = 'block';
+                return;
+            }
+
+            // Create form data with URL
+            const formData = new FormData();
+            formData.append('url', url);
+
+            document.getElementById('loadingOverlay').style.display = 'flex';
+
+            try {
+                const response = await fetch('/analyze', {
+                    method: 'POST',
+                    body: formData
+                });
+                const data = await response.json();
+
+                if (response.ok && data.success) {
+                    // display result in message div
+                    msgDiv.textContent = `✅ Result: ${data.result} (confidence: ${data.confidence}%)`;
+                    msgDiv.style.background = 'rgba(52, 211, 153, 0.2)';
+                    msgDiv.style.color = '#10B981';
+                    msgDiv.style.display = 'block';
+                } else {
+                    msgDiv.textContent = '❌ ' + (data.error || 'Analysis failed');
+                    msgDiv.style.background = 'rgba(239, 68, 68, 0.2)';
+                    msgDiv.style.color = '#EF4444';
+                    msgDiv.style.display = 'block';
+                }
+            } catch (error) {
+                msgDiv.textContent = '❌ Error: ' + error.message;
+                msgDiv.style.background = 'rgba(239, 68, 68, 0.2)';
+                msgDiv.style.color = '#EF4444';
+                msgDiv.style.display = 'block';
+            } finally {
+                document.getElementById('loadingOverlay').style.display = 'none';
+            }
+        });
+
+        // Allow Enter key to load URL
+        document.getElementById('urlInput').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                document.getElementById('loadUrlBtn').click();
+            }
+        });
+
+        // Hugging Face classification handlers
+        const hfFileInput = document.getElementById('hfFileInput');
+        const hfClassifyBtn = document.getElementById('hfClassifyBtn');
+        hfFileInput.addEventListener('change', () => {
+            hfClassifyBtn.disabled = !hfFileInput.files.length;
+        });
+
+        hfClassifyBtn.addEventListener('click', async () => {
+            if (!hfFileInput.files.length) return;
+            const file = hfFileInput.files[0];
+            const formData = new FormData();
+            formData.append('file', file);
+
+            document.getElementById('loadingOverlay').style.display = 'flex';
+            
+            try {
+                const response = await fetch('/classify-huggingface', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const data = await response.json();
+                const hfResult = document.getElementById('hfResult');
+                hfResult.innerHTML = '';
+
+                if (data.success) {
+                    hfResult.innerHTML = `<p><strong>Label:</strong> ${data.primary_label}</p>` +
+                        `<p><strong>Confidence:</strong> ${data.confidence.toFixed(2)}%</p>`;
+                    if (data.predictions) {
+                        hfResult.innerHTML += '<h5>Top Predictions:</h5><ul>';
+                        data.predictions.forEach(p => {
+                            hfResult.innerHTML += `<li>${p.label} (${p.confidence.toFixed(2)}%)</li>`;
+                        });
+                        hfResult.innerHTML += '</ul>';
+                    }
+                } else {
+                    hfResult.textContent = 'Error: ' + (data.error || 'classification failed');
+                }
+            } catch (err) {
+                document.getElementById('hfResult').textContent = 'Fetch error: ' + err.message;
+            } finally {
+                document.getElementById('loadingOverlay').style.display = 'none';
+            }
+        });
+    </script>
+</body>
+</html>
